@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# REPLACE_DOMAIN: Updated for GitHub Pages (Anas4672/sastha)
+Sitemap: https://anas4672.github.io/sastha/sitemap.xml
