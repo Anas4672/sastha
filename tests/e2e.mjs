@@ -127,13 +127,11 @@ async function run() {
     await send('Runtime.enable');
     await send('Network.enable');
 
-    // 1. Open homepage & check static endpoints
+    // 1. Open homepage & check static endpoints (supports both http and https)
     for (const staticPath of ['robots.txt', 'sitemap.xml', 'favicon.ico', 'images/og-cover.webp']) {
-      const status = await new Promise((resolve, reject) => {
-        const u = new URL(staticPath, BASE_URL);
-        http.get(u, (r) => { r.resume(); resolve(r.statusCode); }).on('error', reject);
-      });
-      assert.equal(status, 200, `Expected 200 for ${staticPath}, got ${status}`);
+      const u = new URL(staticPath, BASE_URL);
+      const res = await fetch(u);
+      assert.equal(res.status, 200, `Expected 200 for ${staticPath}, got ${res.status}`);
     }
 
     // 2. Navigate directly to #enquiry and verify scroll clearance below sticky header
@@ -295,8 +293,21 @@ async function run() {
       assert.deepEqual(check.smallTargets, [], `Small touch targets at ${vp.w}x${vp.h}: ${JSON.stringify(check.smallTargets)}`);
     }
 
-    // 7. Images, anchors, SEO, accessibility
-    const integrity = await evalJS(`(() => {
+    // 7. Scroll to trigger lazy images, wait for all images to settle, then verify images, anchors, SEO, accessibility
+    const integrity = await evalJS(`(async () => {
+      document.querySelector('#construction')?.scrollIntoView();
+      await new Promise(r => setTimeout(r, 200));
+      document.querySelector('footer')?.scrollIntoView();
+      await new Promise(r => setTimeout(r, 200));
+      window.scrollTo(0, 0);
+      await Promise.all([...document.querySelectorAll('img')].map(img => {
+        if (img.complete && img.naturalWidth > 0) return null;
+        return new Promise(res => {
+          img.addEventListener('load', res, { once: true });
+          img.addEventListener('error', res, { once: true });
+          setTimeout(res, 5000);
+        });
+      }));
       const brokenImgs = [...document.querySelectorAll('img')].filter(i => !i.complete || i.naturalWidth === 0).map(i => i.src);
       const brokenAnchors = [...document.querySelectorAll('a[href^="#"]')].filter(a => {
         const id = a.getAttribute('href').slice(1);
