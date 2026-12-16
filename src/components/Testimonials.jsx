@@ -18,7 +18,7 @@ export default function Testimonials() {
           {TESTIMONIALS.map((item) => (
             <article key={item.author} className="card testimonial-card">
               <div>
-                <div className="stars" aria-label="5 out of 5 stars">
+                <div className="stars" role="img" aria-label="5 out of 5 stars">
                   {[0, 1, 2, 3, 4].map((idx) => (
                     <StarIcon key={idx} />
                   ))}

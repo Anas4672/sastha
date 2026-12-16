@@ -24,14 +24,14 @@ export default function Header() {
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <a href="#top" className="brand" aria-label="Sastha Educational Service and Construction Home">
+        <a href="#top" className="brand">
           <img
             src="images/logo-128.webp"
             srcSet="images/logo-128.webp 128w, images/logo-256.webp 256w"
             sizes="44px"
             width="128"
             height="153"
-            alt="Sastha Educational Service & Construction Logo"
+            alt=""
             className="brand-logo"
           />
           <span className="brand-text">

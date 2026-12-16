@@ -148,9 +148,9 @@ h1, h2, h3, h4, p, ul, ol {
 }
 
 .eyebrow-light {
-  color: var(--gold);
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(242, 183, 5, 0.45);
+  color: #FFD23F;
+  background: rgba(36, 2, 17, 0.52);
+  border-color: rgba(242, 183, 5, 0.55);
 }
 
 .section-title {
