@@ -21,7 +21,9 @@ export default function EnquiryForm({ selectedCity, onCityChange }) {
   const [phone, setPhone] = useState('');
   const [course, setCourse] = useState('');
   const [message, setMessage] = useState('');
+  const [honeypot, setHoneypot] = useState('');
   const [invalidField, setInvalidField] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState({ type: '', text: '', waUrl: '' });
   const lastSubmitRef = useRef(0);
 
@@ -32,8 +34,13 @@ export default function EnquiryForm({ selectedCity, onCityChange }) {
   function handleSubmit(event) {
     event.preventDefault();
 
+    // Silent honeypot drop for automated bots
+    if (honeypot.trim()) {
+      return;
+    }
+
     const now = Date.now();
-    if (now - lastSubmitRef.current < 1500) {
+    if (submitting || now - lastSubmitRef.current < 1500) {
       return;
     }
 
@@ -78,6 +85,7 @@ export default function EnquiryForm({ selectedCity, onCityChange }) {
 
     lastSubmitRef.current = now;
     setInvalidField('');
+    setSubmitting(true);
 
     const lines = [
       'Hello Sastha Educational Service & Construction,',
@@ -95,13 +103,30 @@ export default function EnquiryForm({ selectedCity, onCityChange }) {
       lines.join('\n')
     )}`;
 
-    setStatus({
-      type: 'success',
-      text: 'Opening WhatsApp with your enquiry details...',
-      waUrl
-    });
+    let openedWin = null;
+    try {
+      openedWin = window.open(waUrl, '_blank', 'noopener,noreferrer');
+    } catch {
+      openedWin = null;
+    }
 
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    if (openedWin) {
+      setStatus({
+        type: 'success',
+        text: 'WhatsApp opened with your prefilled enquiry. Tap Send inside WhatsApp to deliver your message.',
+        waUrl
+      });
+    } else {
+      setStatus({
+        type: 'error',
+        text: 'Your browser blocked opening WhatsApp automatically. Tap the button below to open WhatsApp and send your enquiry.',
+        waUrl
+      });
+    }
+
+    window.setTimeout(() => {
+      setSubmitting(false);
+    }, 800);
   }
 
   return (
@@ -131,6 +156,19 @@ export default function EnquiryForm({ selectedCity, onCityChange }) {
 
         <div className="form-card">
           <form id="enquiry-form" onSubmit={handleSubmit} noValidate>
+            <div className="hp-field" aria-hidden="true">
+              <label htmlFor="enquiry-company">Company</label>
+              <input
+                type="text"
+                id="enquiry-company"
+                name="company"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </div>
+
             <div className="form-grid">
               <div className="form-row-2">
                 <div className="field">
@@ -228,9 +266,9 @@ export default function EnquiryForm({ selectedCity, onCityChange }) {
                 />
               </div>
 
-              <button type="submit" className="btn btn-green">
+              <button type="submit" className="btn btn-green" disabled={submitting}>
                 <WhatsAppIcon size={20} />
-                Send Enquiry via WhatsApp
+                {submitting ? 'Preparing WhatsApp...' : 'Send Enquiry via WhatsApp'}
               </button>
             </div>
 
@@ -241,15 +279,16 @@ export default function EnquiryForm({ selectedCity, onCityChange }) {
                 role="status"
                 aria-live="polite"
               >
-                {status.text}{' '}
+                <p className="form-status-text">{status.text}</p>
                 {status.waUrl && (
-                  <>
-                    If it did not open,{' '}
-                    <a href={status.waUrl} target="_blank" rel="noopener noreferrer">
-                      tap here to send on WhatsApp
-                    </a>
-                    .
-                  </>
+                  <a
+                    href={status.waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-green btn-sm form-status-link"
+                  >
+                    Open WhatsApp Now
+                  </a>
                 )}
               </div>
             )}
