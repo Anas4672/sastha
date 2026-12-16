@@ -41,7 +41,7 @@ export default function ConstructionSection() {
           </div>
 
           <div>
-            <div className="grid-construction" style={{ gridTemplateColumns: '1fr' }}>
+            <div className="grid-construction-stack">
               {CONSTRUCTION_SERVICES.map((service) => (
                 <article key={service.title} className="card">
                   <div className={TONE_CLASS[service.tone] || 'icon-box'} aria-hidden="true">
