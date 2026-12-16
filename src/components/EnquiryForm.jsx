@@ -1,37 +1,89 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { CITY_OPTIONS, COURSE_OPTIONS, SITE_CONFIG } from '../data/siteData';
 import { CheckIcon, WhatsAppIcon } from './Icons';
+
+function normalizeIndianPhone(raw) {
+  let digits = raw.replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) {
+    digits = digits.slice(2);
+  } else if (digits.length === 11 && digits.startsWith('0')) {
+    digits = digits.slice(1);
+  }
+  return /^[6-9]\d{9}$/.test(digits) ? digits : '';
+}
+
+function sanitizeSingleLine(val) {
+  return val.replace(/[\r\n\t]+/g, ' ').trim();
+}
 
 export default function EnquiryForm({ selectedCity, onCityChange }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [course, setCourse] = useState('');
   const [message, setMessage] = useState('');
+  const [invalidField, setInvalidField] = useState('');
   const [status, setStatus] = useState({ type: '', text: '', waUrl: '' });
+  const lastSubmitRef = useRef(0);
+
+  const nameRef = useRef(null);
+  const phoneRef = useRef(null);
+  const courseRef = useRef(null);
 
   function handleSubmit(event) {
     event.preventDefault();
 
-    const cleanName = name.trim();
-    const digits = phone.replace(/\D/g, '');
-    const cleanCourse = course.trim();
-    const cleanCity = selectedCity.trim();
-    const cleanMessage = message.trim();
-
-    if (!cleanName || digits.length < 10 || !cleanCourse) {
-      setStatus({
-        type: 'error',
-        text: 'Please enter your name, a valid 10-digit phone number, and select a course or service.',
-        waUrl: ''
-      });
+    const now = Date.now();
+    if (now - lastSubmitRef.current < 1500) {
       return;
     }
+
+    const cleanName = sanitizeSingleLine(name);
+    const validPhone = normalizeIndianPhone(phone);
+    const cleanCourse = sanitizeSingleLine(course);
+    const cleanCity = sanitizeSingleLine(selectedCity);
+    const cleanMessage = message.replace(/\r/g, '').trim();
+
+    if (cleanName.length < 2) {
+      setInvalidField('name');
+      setStatus({
+        type: 'error',
+        text: 'Please enter your name (at least 2 characters).',
+        waUrl: ''
+      });
+      nameRef.current?.focus();
+      return;
+    }
+
+    if (!validPhone) {
+      setInvalidField('phone');
+      setStatus({
+        type: 'error',
+        text: 'Please enter a valid 10-digit Indian mobile number.',
+        waUrl: ''
+      });
+      phoneRef.current?.focus();
+      return;
+    }
+
+    if (!cleanCourse) {
+      setInvalidField('course');
+      setStatus({
+        type: 'error',
+        text: 'Please select a course or construction service.',
+        waUrl: ''
+      });
+      courseRef.current?.focus();
+      return;
+    }
+
+    lastSubmitRef.current = now;
+    setInvalidField('');
 
     const lines = [
       'Hello Sastha Educational Service & Construction,',
       'I would like to enquire for admission/service details:',
       `*Name:* ${cleanName}`,
-      `*Phone:* ${digits}`,
+      `*Phone:* ${validPhone}`,
       `*Interested In:* ${cleanCourse}`,
       `*Preferred City:* ${cleanCity || 'Any / Open to suggestions'}`
     ];
@@ -84,20 +136,26 @@ export default function EnquiryForm({ selectedCity, onCityChange }) {
                 <div className="field">
                   <label htmlFor="enquiry-name">Student / Client Name *</label>
                   <input
+                    ref={nameRef}
                     type="text"
                     id="enquiry-name"
                     name="name"
                     placeholder="Enter your full name"
                     autoComplete="name"
                     maxLength={80}
+                    aria-invalid={invalidField === 'name'}
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      if (invalidField === 'name') setInvalidField('');
+                    }}
                     required
                   />
                 </div>
                 <div className="field">
                   <label htmlFor="enquiry-phone">Phone / WhatsApp Number *</label>
                   <input
+                    ref={phoneRef}
                     type="tel"
                     id="enquiry-phone"
                     name="phone"
@@ -105,8 +163,12 @@ export default function EnquiryForm({ selectedCity, onCityChange }) {
                     inputMode="numeric"
                     autoComplete="tel"
                     maxLength={15}
+                    aria-invalid={invalidField === 'phone'}
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      if (invalidField === 'phone') setInvalidField('');
+                    }}
                     required
                   />
                 </div>
@@ -116,10 +178,15 @@ export default function EnquiryForm({ selectedCity, onCityChange }) {
                 <div className="field">
                   <label htmlFor="enquiry-course">Course / Service Interested *</label>
                   <select
+                    ref={courseRef}
                     id="enquiry-course"
                     name="course"
+                    aria-invalid={invalidField === 'course'}
                     value={course}
-                    onChange={(e) => setCourse(e.target.value)}
+                    onChange={(e) => {
+                      setCourse(e.target.value);
+                      if (invalidField === 'course') setInvalidField('');
+                    }}
                     required
                   >
                     <option value="">Select a course or service</option>

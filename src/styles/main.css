@@ -699,12 +699,37 @@ h1, h2, h3, h4, p, ul, ol {
 
 .construction-note {
   margin-top: 16px;
-  padding: 12px 14px;
+  padding: 14px 16px;
   background: var(--gold-soft);
   border-left: 4px solid var(--gold);
   border-radius: 8px;
-  font-size: 0.875rem;
+  font-size: 0.9rem;
   color: var(--ink);
+}
+
+.construction-note-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.construction-note-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  background: var(--white);
+  border: 1px solid rgba(122, 15, 63, 0.25);
+  border-radius: 8px;
+  font-weight: 700;
+  color: var(--maroon);
+  text-decoration: none;
+}
+
+.construction-note-links a:hover {
+  background: var(--maroon);
+  color: var(--white);
 }
 
 /* ---------- Testimonials ---------- */
@@ -1037,7 +1062,8 @@ h1, h2, h3, h4, p, ul, ol {
 .footer-links a {
   display: inline-flex;
   align-items: center;
-  min-height: 38px;
+  min-height: 44px;
+  padding-block: 4px;
   text-decoration: none;
   color: rgba(255, 255, 255, 0.88);
   font-size: 0.9375rem;

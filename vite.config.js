@@ -7,7 +7,9 @@ const strictProdCspPlugin = () => ({
   transformIndexHtml(html) {
     const cspTag =
       '  <meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data:; frame-src https://www.google.com https://maps.google.com; connect-src \'self\'; font-src \'self\'; object-src \'none\'; base-uri \'self\'; form-action \'self\' https://wa.me;">\n';
-    return html.replace('<meta name="theme-color"', `${cspTag}  <meta name="theme-color"`);
+    return html
+      .replace(/<!--[\s\S]*?-->\s*/g, '')
+      .replace('<meta name="theme-color"', `${cspTag}  <meta name="theme-color"`);
   }
 });
 

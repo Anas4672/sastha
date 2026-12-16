@@ -1,9 +1,14 @@
 import React from 'react';
 import { SITE_CONFIG } from '../data/siteData';
-import { SocialIcon, WhatsAppIcon } from './Icons';
+import { PhoneIcon, SocialIcon, WhatsAppIcon } from './Icons';
 
 export default function Footer({ onSelectZone }) {
   const { socialLinks } = SITE_CONFIG;
+  const configuredSocials = [
+    { key: 'instagram', label: 'Instagram', url: socialLinks.instagram },
+    { key: 'facebook', label: 'Facebook', url: socialLinks.facebook },
+    { key: 'youtube', label: 'YouTube', url: socialLinks.youtube }
+  ].filter((item) => item.url && item.url.startsWith('https://'));
 
   return (
     <footer className="site-footer">
@@ -41,32 +46,24 @@ export default function Footer({ onSelectZone }) {
                 <WhatsAppIcon size={20} />
               </a>
               <a
-                href={socialLinks.instagram || '#contact'}
-                target={socialLinks.instagram ? '_blank' : undefined}
-                rel={socialLinks.instagram ? 'noopener noreferrer' : undefined}
+                href={`tel:+91${SITE_CONFIG.primaryPhone}`}
                 className="social-btn"
-                aria-label="Instagram (Update link)"
+                aria-label={`Call ${SITE_CONFIG.primaryPhone}`}
               >
-                <SocialIcon name="instagram" />
+                <PhoneIcon size={18} />
               </a>
-              <a
-                href={socialLinks.facebook || '#contact'}
-                target={socialLinks.facebook ? '_blank' : undefined}
-                rel={socialLinks.facebook ? 'noopener noreferrer' : undefined}
-                className="social-btn"
-                aria-label="Facebook (Update link)"
-              >
-                <SocialIcon name="facebook" />
-              </a>
-              <a
-                href={socialLinks.youtube || '#contact'}
-                target={socialLinks.youtube ? '_blank' : undefined}
-                rel={socialLinks.youtube ? 'noopener noreferrer' : undefined}
-                className="social-btn"
-                aria-label="YouTube (Update link)"
-              >
-                <SocialIcon name="youtube" />
-              </a>
+              {configuredSocials.map((item) => (
+                <a
+                  key={item.key}
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="social-btn"
+                  aria-label={item.label}
+                >
+                  <SocialIcon name={item.key} />
+                </a>
+              ))}
             </div>
           </div>
 

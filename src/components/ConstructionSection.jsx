@@ -54,11 +54,13 @@ export default function ConstructionSection() {
             </div>
 
             <div className="construction-note">
-              Looking for a residential plan or construction quote in Chinnasalem?{' '}
-              <a href="#enquiry" className="link-maroon">Send a Construction Enquiry</a> or call{' '}
-              <a href={`tel:+91${SITE_CONFIG.secondaryPhone}`} className="link-maroon">
-                {SITE_CONFIG.secondaryPhone}
-              </a>.
+              <span>Looking for a residential plan or construction quote in Chinnasalem?</span>
+              <div className="construction-note-links">
+                <a href="#enquiry">Send a Construction Enquiry</a>
+                <a href={`tel:+91${SITE_CONFIG.secondaryPhone}`}>
+                  Call {SITE_CONFIG.secondaryPhone}
+                </a>
+              </div>
             </div>
           </div>
         </div>
