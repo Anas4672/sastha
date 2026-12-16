@@ -1075,6 +1075,34 @@ h1, h2, h3, h4, p, ul, ol {
   color: rgba(255, 255, 255, 0.78);
 }
 
+.link-maroon {
+  font-weight: 700;
+  color: var(--maroon);
+}
+
+.footer-logo {
+  width: 54px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.footer-brand-name {
+  color: var(--white);
+  font-size: 1.05rem;
+  display: block;
+}
+
+.footer-brand-sub {
+  color: var(--gold);
+  font-size: 0.85rem;
+}
+
+.footer-summary {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.82);
+  margin-bottom: 0;
+}
+
 /* ---------- Mobile Floating Bar ---------- */
 .mobile-float-bar {
   position: fixed;
